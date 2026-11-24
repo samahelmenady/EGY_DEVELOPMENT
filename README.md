@@ -20,6 +20,7 @@ An end-to-end, AI-powered real estate web platform for the Egyptian market. The 
    - [Price Prediction (Stacking Regressor)](#price-prediction-stacking-regressor)
    - [Hybrid Recommendation System](#hybrid-recommendation-system)
    - [AI Conversational Assistant](#ai-conversational-assistant)
+   - [Deep Learning Price Regression (Experimental Extension)](#deep-learning-price-regression-experimental-extension)
 5. [FastAPI Backend Service](#fastapi-backend-service)
    - [Architecture & Design Decisions](#architecture--design-decisions)
    - [API Reference](#api-reference)
@@ -142,7 +143,8 @@ ADV_ML_02/
 │   ├── 01_Preprocessing/
 │   ├── 02_Price_Regression/
 │   ├── 03_Recommendation/
-│   └── 04_Chat_bot/
+│   ├── 04_Chat_bot/
+│   └── 05_Deep_Learning/               # Academic DL coursework experiments (ANN)
 │
 └── data/                               # Datasets (raw & processed)
     ├── raw/all_egypt.csv
@@ -171,6 +173,14 @@ ADV_ML_02/
 ### AI Conversational Assistant
 - **Dual Backend Support**: Operates out-of-the-box with Google Gemini (`gemini-3.5-flash-lite`, `gemini-2.0-flash`) or OpenAI-compatible gateways (Groq / OpenRouter).
 - **Tool Calling Architecture**: Integrates 6 internal functions with automatic thought signature retention to support newer reasoning models.
+
+### Deep Learning Price Regression (Experimental Extension)
+A standalone academic coursework extension exploring Artificial Neural Networks (ANN) for property price regression on the cleaned Egyptian real estate dataset (`cleaned_all_egypt.csv`). The work is structured into three self-contained notebooks under `notebooks/05_Deep_Learning/`:
+- **`01_DL_Data_Preparation.ipynb`**: Inspects the cleaned dataset, applies the existing regression preprocessing (`StandardScaler` for numeric features, `OrdinalEncoder` for categorical features), and creates leak-free 70% train / 15% validation / 15% test splits without training models.
+- **`02_ANN_Baseline_Training.ipynb`**: Builds and trains a baseline 2-hidden-layer Dense ANN (128 $\rightarrow$ 64 $\rightarrow$ 1) on $\log(1 + \text{price})$ using the training and validation splits.
+- **`03_ANN_Improvement_and_Evaluation.ipynb`**: Evaluates generalisation techniques (L2 regularisation, Dropout, Early Stopping, ReduceLROnPlateau), compares models strictly on validation metrics, selects the best model, and evaluates once on the held-out test split (reporting both log and original EGP scales).
+
+> **Note:** This coursework track is a standalone academic experiment and is neither integrated into nor required by the production FastAPI application or deployment pipeline.
 
 ---
 

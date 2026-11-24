@@ -81,6 +81,9 @@ data/processed/*.csv
 !data/processed/recommendations/
 !data/processed/recommendations/*
 
+# Deep Learning coursework experiment artifacts (prepared arrays, models, histories, plots)
+data/data_deep_learning/
+
 # ─────────────────────────────────────────────
 # Logs and output files
 # ─────────────────────────────────────────────
@@ -181,12 +184,6 @@ dmypy.json
 # ─────────────────────────────────────────────
 docs/_build/
 site/
-
-# Temporary exclusions before deploy branch
-Dockerfile
-.dockerignore
-docs/
-docs/**
 
 # ─────────────────────────────────────────────
 # Temporary and misc
