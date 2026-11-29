@@ -12,7 +12,13 @@
   <video src="demo/demo.mp4" controls width="100%"></video>
 </div>
 
-> If the video player does not render in your viewer, [open `demo/demo.mp4`](demo/demo.mp4) directly.
+## Project Demo Video
+
+[Watch the Full Project Demo](demo/demo.mp4)
+
+
+https://github.com/user-attachments/assets/35d4b792-a8e3-44b6-bf4a-d09f0fa11215
+
 
 An end-to-end, AI-powered real estate web platform for the Egyptian market. The project combines **machine learning regression ensembles**, **hybrid recommendation engines**, a **bilingual AI conversational assistant**, and an interactive **single-page web application** served through a unified, production-ready FastAPI service.
 
