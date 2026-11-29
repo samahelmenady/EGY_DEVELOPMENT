@@ -9,10 +9,10 @@
 ## Platform Demo
 
 <div align="center">
-  <video src="demo/demo.mp4" controls width="100%"></video>
+  <video src="demo/DEMO_05.mp4" controls width="100%"></video>
 </div>
 
-> If the video player does not render in your viewer, [open `demo/demo.mp4`](demo/demo.mp4) directly.
+> If the video player does not render in your viewer, [open `demo/DEMO_05.mp4`](demo/DEMO_05.mp4) directly.
 
 An end-to-end, AI-powered real estate web platform for the Egyptian market. The project combines **machine learning regression ensembles**, **hybrid recommendation engines**, a **bilingual AI conversational assistant**, and an interactive **single-page web application** served through a unified, production-ready FastAPI service.
 
