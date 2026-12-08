@@ -16,7 +16,11 @@ An end-to-end, AI-powered real estate platform for the Egyptian market. It combi
   <video src="demo/DEMO_05.mp4" controls width="100%"></video>
 </div>
 
-> If the video player does not render in your viewer, [open `demo/DEMO_05.mp4`](demo/DEMO_05.mp4) directly.
+
+
+https://github.com/user-attachments/assets/8d43410a-e8bf-4f6e-9881-98dda5c31cb1
+
+
 
 ---
 
