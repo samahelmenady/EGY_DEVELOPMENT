@@ -1,0 +1,13 @@
+Category,Config,EpRun,TrainR2,ValR2,ValMAE,ValRMSE
+rent,Current Saved Best,0,0.8037,0.686,19395.0,49749.0
+rent,R1: All Drop0.35+L2(1e-3) Huber2.0,70,0.7843,0.6849,20032.0,49834.0
+rent,"R2: All (128,64) Drop0.35+L2(1e-3) MSE",61,0.7977,0.6808,20725.0,50159.0
+rent,R3: Core+Loc Drop0.3+L2(1e-3) Huber1.5,70,0.7559,0.6714,21391.0,50893.0
+rent,"R4: All (64,32) Drop0.25+L2 Huber1.5",61,0.7723,0.6799,20126.0,50232.0
+rent,"R5: All (128,64) Swish Drop0.3 Huber2",70,0.7533,0.6684,21168.0,51127.0
+commercial_buy,Current Saved Best,0,0.8561,0.7598,13823311.0,49345854.0
+commercial_buy,CB1: Drop0.4+L2(2e-3) Huber2.5,70,0.8558,0.7567,14664544.0,49659422.0
+commercial_buy,"CB2: (64,32) Drop0.35+L2(2e-3) Huber2.5",59,0.8192,0.7316,15499342.0,52158808.0
+commercial_buy,CB3: Core+Loc Drop0.35+L2(2e-3) Huber2,70,0.8435,0.7449,14482494.0,50848218.0
+commercial_buy,"CB4: Swish (128,64) Drop0.35+L2 Huber2",66,0.7603,0.7135,17062860.0,53884689.0
+commercial_buy,"CB5: (128,64) Drop0.4+L2(3e-3) MSE",70,0.8693,0.7494,15125159.0,50397268.0

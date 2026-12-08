@@ -6,6 +6,10 @@
 [![XGBoost](https://img.shields.io/badge/XGBoost-Ensemble-EB5424.svg)](https://xgboost.readthedocs.io/)
 [![Gemini](https://img.shields.io/badge/Google--GenAI-Gemini%20Flash-4285F4.svg?logo=google&logoColor=white)](https://ai.google.dev/)
 
+An end-to-end, AI-powered real estate platform for the Egyptian market. It combines **ML regression ensembles**, a **hybrid recommendation engine**, a **bilingual AI conversational assistant** (Egyptian Arabic & English), and a **single-page web application** served from a unified FastAPI host.
+
+---
+
 ## Platform Demo
 
 <div align="center">
@@ -13,8 +17,6 @@
 </div>
 
 > If the video player does not render in your viewer, [open `demo/DEMO_05.mp4`](demo/DEMO_05.mp4) directly.
-
-An end-to-end, AI-powered real estate web platform for the Egyptian market. The project combines **machine learning regression ensembles**, **hybrid recommendation engines**, a **bilingual AI conversational assistant**, and an interactive **single-page web application** served through a unified, production-ready FastAPI service.
 
 ---
 
@@ -29,76 +31,67 @@ An end-to-end, AI-powered real estate web platform for the Egyptian market. The 
    - [Hybrid Recommendation System](#hybrid-recommendation-system)
    - [AI Conversational Assistant](#ai-conversational-assistant)
    - [Deep Learning Price Regression (Experimental Extension)](#deep-learning-price-regression-experimental-extension)
-5. [FastAPI Backend Service](#fastapi-backend-service)
-   - [Architecture & Design Decisions](#architecture--design-decisions)
-   - [API Reference](#api-reference)
-6. [Frontend Single-Page Application](#frontend-single-page-application)
-7. [Installation & Setup](#installation--setup)
-8. [Running the Application](#running-the-application)
-9. [Production Deployment Recommendations](#production-deployment-recommendations)
-10. [Troubleshooting](#troubleshooting)
+5. [Frontend Single-Page Application](#frontend-single-page-application)
+6. [Installation & Setup](#installation--setup)
+7. [Running the Application](#running-the-application)
+8. [Troubleshooting](#troubleshooting)
 
 ---
 
 ## Platform Architecture
 
-The platform runs from a single unified FastAPI host on port `8000`, serving both the backend APIs and the frontend Single-Page Application (SPA) without CORS friction:
+The platform runs from a single FastAPI host on port `8000`, serving both the REST APIs and the frontend SPA without CORS friction:
 
 ```text
 Browser (Client SPA)
   │
-  ├──► GET  /                   ──► Serves Front/index.html & static assets
-  ├──► POST /api/chat           ──► Async Chatbot Router (SessionManager + Gemini / Groq)
-  ├──► POST /api/predict        ──► Price Prediction Router (StackingRegressor + expm1)
-  └──► GET  /api/health         ──► System Health & Operational Status Monitor
+  ├──► GET  /                      ──► Serves Front/index.html & static assets
+  ├──► POST /api/chat              ──► Async Chatbot Router (SessionManager + Gemini / Groq)
+  ├──► POST /api/predict           ──► Price Valuation Router (StackingRegressor + expm1)
+  ├──► GET|POST /api/recommendations/* ──► Hybrid Search & Similar-Property Retrieval
+  └──► GET  /api/health            ──► System Health & Operational Status Monitor
 ```
 
 ```text
-                                  ┌────────────────────────┐
-                                  │   FastAPI Service      │
-                                  │       (app.py)         │
-                                  └───────────┬────────────┘
-                                              │
-                      ┌───────────────────────┼───────────────────────┐
-                      ▼                       ▼                       ▼
-           ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐
-           │     api/chat.py     │ │   api/predict.py    │ │    core/startup     │
-           │  (Non-blocking I/O) │ │  (Offloaded Thread) │ │  (Lifespan Cache)   │
-           └──────────┬──────────┘ └──────────┬──────────┘ └──────────┬──────────┘
-                      │                       │                       │
-                      ▼                       ▼                       ▼
-           ┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐
-           │   ChatSession       │ │  StackingRegressor  │ │   Singletons:       │
-           │  (Gemini / Groq)    │ │ (XGBoost + Sklearn) │ │  - Regression Model │
-           │  + 6 Domain Tools   │ │  Target: expm1()    │ │  - LLM Client       │
-           └─────────────────────┘ └─────────────────────┘ │  - SessionManager  │
-                                                           └─────────────────────┘
+                                ┌────────────────────────┐
+                                │    FastAPI Service     │
+                                │        (app.py)        │
+                                └───────────┬────────────┘
+                                            │
+            ┌───────────────────────────────┼───────────────────────────────┐
+            ▼                               ▼                               ▼
+ ┌──────────────────────┐       ┌──────────────────────┐       ┌──────────────────────┐
+ │     api/chat.py      │       │    api/predict.py    │       │api/recommendations.py│
+ │  (Non-blocking I/O)  │       │  (Offloaded Thread)  │       │ (Hybrid Catalog/CBF) │
+ └──────────┬───────────┘       └──────────┬───────────┘       └──────────┬───────────┘
+            ▼                              ▼                              ▼
+ ┌──────────────────────┐       ┌──────────────────────┐       ┌──────────────────────┐
+ │     ChatSession      │       │  StackingRegressor   │       │ RecommendationEngine │
+ │   (Gemini / Groq)    │       │  (XGBoost + Sklearn) │       │  (K-Means + Cosine)  │
+ │   + 6 Domain Tools   │       │   Target: expm1()    │       │    62,977 Listings   │
+ └──────────────────────┘       └──────────────────────┘       └──────────────────────┘
 ```
 
 ---
 
 ## Key Features
 
-1. **AI Real Estate Chatbot**:
-   - Conversational assistant fluent in **Egyptian Arabic** and **English**.
-   - Leverages Gemini Function Calling to execute 6 custom domain tools: property search, aggregations, similarity lookups, Arabic location resolution, and dynamic suggestion generation.
-   - Preserves multi-turn conversation memory via thread-safe, TTL-bounded sessions.
-   - Full grounding checks to prevent numerical hallucinations.
+1. **Bilingual AI Real Estate Chatbot**
+   - Fluent in **Egyptian Arabic** and **English**, powered by Gemini Function Calling (with Groq / OpenRouter fallback).
+   - Executes **6 domain tools**: property search, aggregations, similarity lookups, Arabic location resolution, and dynamic prompt suggestions, with strict grounding checks against numerical hallucinations.
+   - Thread-safe, TTL-bounded (`30m`) multi-turn conversation memory.
 
-2. **Accurate Price Valuation (ML Regression)**:
-   - Evaluates properties based on size, bedrooms, bathrooms, geographical coordinates, property type, and transaction category.
-   - Built on a **Stacking Ensemble** combining Ridge, Lasso, ElasticNet, Gradient Boosting, and XGBoost with a Linear Regression meta-learner ($R^2 = 0.930$).
-   - Returns point estimates and realistic $\pm8\%$ market confidence intervals rounded to market-standard steps.
+2. **Market Price Valuation (Stacking Ensemble)**
+   - Predicts property prices from `size`, `bedrooms`, `bathrooms`, `latitude`, `longitude`, `property_type`, and `category`.
+   - **Stacking Regressor** combining Ridge, Lasso, ElasticNet, Gradient Boosting, and XGBoost with a Linear Regression meta-learner ($R^2 = 0.9298$).
+   - Outputs point estimates alongside realistic $\pm 8\%$ market confidence bands rounded to market-standard increments.
 
-3. **Hybrid Recommendation Engine**:
-   - Cascade Hybrid combining a 19-cluster **K-Means segmentation** with **Content-Based Cosine Similarity** across 191 engineered features.
-   - Pre-indexed neighbor lookups delivering sub-millisecond retrieval across 62,977 listings.
+3. **Hybrid Recommendation Engine**
+   - Two-stage cascade combining **K-Means segmentation** ($K = 19$, pruning ~95% of candidates) with precomputed **Content-Based Cosine Similarity** across **191** engineered features.
+   - Sub-millisecond similarity retrieval across **62,977** property listings.
 
-4. **Production-Ready Web Service**:
-   - Fully modularized FastAPI architecture with centralized Pydantic settings.
-   - Automatic HTTP request latency logging middleware.
-   - Comprehensive error handling and input validation (Pydantic models).
-   - Zero-configuration static hosting serving the complete responsive UI.
+4. **Unified Web Service & Responsive SPA**
+   - Modular FastAPI backend (`core/`, `api/`, `schemas.py`) with lifespan model preloading, latency logging middleware, and zero-build vanilla HTML/CSS/JS frontend.
 
 ---
 
@@ -106,57 +99,62 @@ Browser (Client SPA)
 
 ```text
 ADV_ML_02/
-├── app.py                              # FastAPI entry point, lifespan, middleware & static hosting
-├── schemas.py                          # Pydantic request/response data contracts
-├── requirements.txt                    # Project dependencies
-├── .env.example                        # Template for API keys & configuration
+├── app.py                              # FastAPI entry point, lifespan, middleware & SPA mount
+├── schemas.py                          # Pydantic request/response contracts
+├── requirements.txt                    # Python dependencies
+├── Dockerfile                          # Production container definition
+├── .dockerignore                       # Docker build exclusions
+├── .env.example                        # Environment variable template
 │
-├── core/                               # Core application foundation
-│   ├── __init__.py
+├── core/                               # Application core & singletons
 │   ├── config.py                       # Centralized pydantic-settings configuration
 │   ├── startup.py                      # Model preloading & LLM client factory
-│   └── sessions.py                     # Thread-safe in-memory session manager (30m TTL)
+│   ├── sessions.py                     # Thread-safe in-memory session manager (30m TTL)
+│   ├── recommendation_engine.py        # Hybrid K-Means + CBF search & similarity engine
+│   └── dns_fallback.py                 # Resilient DNS resolver for Google APIs
 │
 ├── api/                                # REST API routers
-│   ├── __init__.py
-│   ├── chat.py                         # POST /api/chat endpoint
-│   └── predict.py                      # POST /api/predict endpoint
+│   ├── chat.py                         # POST /api/chat
+│   ├── predict.py                      # POST /api/predict
+│   └── recommendations.py              # /api/recommendations/*
 │
-├── Front/                              # Single-Page Application (SPA)
-│   ├── index.html                      # Bilingual HTML layout
-│   ├── style.css                       # Responsive design & animations
-│   ├── script.js                       # Real API integration (chat, predict, UI)
-│   └── assets/                         # Images, icons, and client data
+├── Front/                              # Bilingual Single-Page Application (AR RTL / EN LTR)
+│   ├── index.html
+│   ├── style.css
+│   ├── script.js
+│   └── assets/
 │
-├── models/                             # Trained model artifacts
-│   ├── regression/
-│   │   ├── final_price_prediction_model.joblib   # Production StackingRegressor
-│   │   ├── best_regression_model.joblib
-│   │   └── best_boosting_model.joblib
-│   ├── recommendation/                 # CBF similarity indices and encoders
-│   └── clustering/                     # K-Means model (K=19) and scalers
+├── models/                             # Serialized ML artifacts
+│   ├── regression/                     # StackingRegressor & benchmark results
+│   ├── recommendation/                 # Precomputed CBF matrices & encoders
+│   ├── clustering/                     # K-Means (K=19), PCA & scalers
+│   └── hybrid/                         # Hybrid config & cluster mappings
 │
-├── src/                                # Machine learning & chatbot source code
+├── src/                                # ML pipeline & chatbot modules
 │   ├── preprocessing.py
 │   ├── feature_engineering.py
 │   ├── evaluation.py
 │   ├── utils.py
-│   └── chatbot/                        # Chatbot engine package
-│       ├── chat_engine.py              # ChatSession & GeminiClient
-│       ├── openai_client.py            # OpenAICompatibleClient (Groq / OpenRouter)
-│       ├── tools.py                    # 6 functional tool implementations
-│       └── prompts.py                  # Bilingual system prompts
+│   └── chatbot/                        # ChatSession, Gemini/OpenAI clients, tools & prompts
 │
-├── notebooks/                          # Development & experimentation notebooks
+├── notebooks/                          # Experimentation & modeling notebooks
 │   ├── 01_Preprocessing/
 │   ├── 02_Price_Regression/
 │   ├── 03_Recommendation/
 │   ├── 04_Chat_bot/
-│   └── 05_Deep_Learning/               # Academic DL coursework experiments (ANN)
+│   └── 05_Deep_Learning/               # Category-specialized ANN track (4 notebooks)
+│       ├── 01_Data_Preparation.ipynb
+│       ├── 02_ANN_Baseline.ipynb
+│       ├── 03_ANN_Improvement.ipynb
+│       ├── 04_Final_Evaluation.ipynb
+│       └── artifacts/                  # Saved evaluation CSVs & feature-set configs
 │
-└── data/                               # Datasets (raw & processed)
+├── reports/
+│   └── recommendation_dataset_summary.md
+│
+└── data/
     ├── raw/all_egypt.csv
-    └── processed/
+    └── processed/                      # Cleaned CSVs, Parquet catalogs & chatbot assets
 ```
 
 ---
@@ -164,156 +162,108 @@ ADV_ML_02/
 ## Dataset & Machine Learning Track
 
 ### Data Cleaning & Feature Engineering
-- Processed **62,977 listings** sourced from [Kaggle](https://www.kaggle.com/datasets/mohammedhassan1112/egypt-property-finder) across 4 primary categories: `buy`, `rent`, `commercial_buy`, and `commercial_rent`.
-- Cleaned skewed distributions, unified price currencies, parsed geographic locations into canonical Egyptian governorates/cities/districts, and engineered coordinate features.
+- Processed **62,977 listings** from [Kaggle](https://www.kaggle.com/datasets/mohammedhassan1112/egypt-property-finder) across 4 categories: `buy`, `rent`, `commercial_buy`, and `commercial_rent`.
+- Cleaned skewed distributions, unified currencies, parsed canonical Egyptian governorates/cities/districts, and engineered spatial and amenity features.
 
 ### Price Prediction (Stacking Regressor)
-- **Target Variable**: Trained on $\log(1 + \text{price})$ to address exponential price distributions.
-- **Inference Pipeline**: Output is mapped back via $\text{expm1}(y)$ to compute real-world EGP values.
-- **Features Used**: `size`, `bedrooms`, `bathrooms`, `latitude`, `longitude`, `property_type`, `category`.
-- **Performance**:
-  - $R^2 = 0.930$, $\text{RMSE} = 0.724$ on the held-out test split.
+- **Target Transformation**: Trained on $\log(1 + \text{price})$ and mapped back via $\text{expm1}(y)$ to handle heavy right-skewed price distributions.
+- **Input Features**: `size`, `bedrooms`, `bathrooms`, `latitude`, `longitude`, `property_type`, `category`.
+- **Held-Out Test Metrics** ($\log(1 + \text{price})$ scale): **$R^2 = 0.9298$** ($\approx 0.930$) | **$\text{RMSE} = 0.7239$** | **$\text{MAE} = 0.4011$**.
 
 ### Hybrid Recommendation System
-- **Stage 1 (Retrieval)**: Uses K-Means ($K=19$) to segment properties, pruning the candidate pool by $\sim95\%$.
-- **Stage 2 (Ranking)**: Precomputed cosine similarity across 191-dimensional feature vectors (amenities, location, price, dimensions) ensures sub-millisecond retrieval.
+- **Stage 1 (Retrieval)**: K-Means clustering ($K = 19$) prunes the search space by ~95%.
+- **Stage 2 (Ranking)**: Precomputed cosine similarity over **191-dimensional** feature vectors (amenities, location, price, dimensions).
 
 ### AI Conversational Assistant
-- **Dual Backend Support**: Operates out-of-the-box with Google Gemini (`gemini-3.5-flash-lite`, `gemini-2.0-flash`) or OpenAI-compatible gateways (Groq / OpenRouter).
-- **Tool Calling Architecture**: Integrates 6 internal functions with automatic thought signature retention to support newer reasoning models.
+- **Dual Backend**: Supports Google Gemini (`gemini-3.5-flash-lite`, `gemini-2.0-flash`) and OpenAI-compatible gateways (Groq / OpenRouter).
+- **Tool Calling**: Integrates 6 custom real estate tools with automatic `thought_signature` retention for reasoning models.
 
 ### Deep Learning Price Regression (Experimental Extension)
-A standalone academic coursework extension exploring Artificial Neural Networks (ANN) for property price regression on the cleaned Egyptian real estate dataset (`cleaned_all_egypt.csv`). The work is structured into three self-contained notebooks under `notebooks/05_Deep_Learning/`:
-- **`01_DL_Data_Preparation.ipynb`**: Inspects the cleaned dataset, applies the existing regression preprocessing (`StandardScaler` for numeric features, `OrdinalEncoder` for categorical features), and creates leak-free 70% train / 15% validation / 15% test splits without training models.
-- **`02_ANN_Baseline_Training.ipynb`**: Builds and trains a baseline 2-hidden-layer Dense ANN (128 $\rightarrow$ 64 $\rightarrow$ 1) on $\log(1 + \text{price})$ using the training and validation splits.
-- **`03_ANN_Improvement_and_Evaluation.ipynb`**: Evaluates generalisation techniques (L2 regularisation, Dropout, Early Stopping, ReduceLROnPlateau), compares models strictly on validation metrics, selects the best model, and evaluates once on the held-out test split (reporting both log and original EGP scales).
+A standalone Deep Learning track under `notebooks/05_Deep_Learning/` investigating **category-specialized Artificial Neural Networks (ANN)** across Egypt's 4 real estate segments (`buy`, `rent`, `commercial_buy`, `commercial_rent`):
 
-> **Note:** This coursework track is a standalone academic experiment and is neither integrated into nor required by the production FastAPI application or deployment pipeline.
+1. **`01_Data_Preparation.ipynb`** — *Domain-Aware Cleaning & Leak-Free Features*
+   - Cleans the **62,977** listings in `cleaned_all_egypt.csv`: removes **85** out-of-bounds Egypt coordinates, **966** invalid sizes, fixes **1,423** `commercial_rent` per-m² prices mixed into total price, removes **128** invalid/mislabeled prices, and drops **2,687** duplicates $\rightarrow$ **59,111** clean unique rows.
+   - Zero-overlap stratified 70% / 15% / 15% split: **Train = 41,377** | **Validation = 8,867** | **Test = 8,867**.
+   - Engineers 4 feature groups: **Core** (numeric + derived ratios + 7 Egyptian city-hub distances + `property_type` OHE), **Location** (governorate/city/district OHE + 5-fold Out-of-Fold smoothed Target Encoding & log-frequency on `compound`, `district`, `city`, `sub_loc`), **22 Multi-Hot Amenities**, and **9 Title Signals**.
 
----
+   | Split | Train | Val | Test | Core | Loc | Amenities | Title | Total Features |
+   |---|---:|---:|---:|---:|---:|---:|---:|---:|
+   | `buy` | 13,205 | 2,830 | 2,830 | 31 | 148 | 22 | 9 | 210 |
+   | `rent` | 13,303 | 2,851 | 2,851 | 28 | 92 | 22 | 9 | 151 |
+   | `commercial_buy` | 5,828 | 1,248 | 1,249 | 34 | 116 | 22 | 9 | 181 |
+   | `commercial_rent` | 9,041 | 1,938 | 1,937 | 33 | 105 | 22 | 9 | 169 |
+   | `unified` (ref.) | 41,377 | 8,867 | 8,867 | 53 | 285 | 22 | 9 | 369 |
 
-## FastAPI Backend Service
+2. **`02_ANN_Baseline.ipynb`** — *Specialized Baselines & Feature Ablation*
+   - Trains 4 independent ANNs (`StandardScaler` target scaling) and selects optimal feature subsets strictly on Validation metrics:
+     - `buy` (`4_Core+Loc+Tit`, 188 features): Val $R^2 = 0.8392$ | MAE = `4,987,183` EGP | RMSE = `11,370,121` EGP
+     - `rent` (`5_All`, 151 features): Val $R^2 = 0.6684$ | MAE = `22,654` EGP | RMSE = `51,123` EGP
+     - `commercial_buy` (`3_Core+Loc+Am`, 172 features): Val $R^2 = 0.7431$ | MAE = `16,072,420` EGP | RMSE = `51,027,061` EGP
+     - `commercial_rent` (`5_All`, 169 features): Val $R^2 = 0.8742$ | MAE = `160,536` EGP | RMSE = `431,077` EGP
 
-### Architecture & Design Decisions
+3. **`03_ANN_Improvement.ipynb`** — *Targeted Tuning, 3-Seed Stability & Unified Comparison*
+   - Applies targeted `Dropout`, `L2` regularization, `Huber` vs. `MSE` loss, `EarlyStopping`, and `ReduceLROnPlateau`, verified across 3 seeds (`42`, `123`, `2024`) on the exact same **8,867** Validation samples:
+     - **Combined 4 Specialized ANNs**: **$R^2 = 0.7945$** | MAE = **`3,434,076` EGP** | RMSE = **`19,437,506` EGP**
+     - **Single Unified ANN (Ref.)**: $R^2 = 0.2799$ | MAE = `6,642,507` EGP | RMSE = `36,389,769` EGP
 
-1. **Singleton Preloading**:
-   - The Stacking Regressor and LLM Client are initialized **once** during FastAPI application startup (`lifespan`). Request handlers reuse cached instances from `app.state`, eliminating per-request loading overhead.
-2. **Asynchronous Non-Blocking Execution**:
-   - Synchronous, CPU-bound ML predictions and blocking LLM network calls are dispatched via `anyio.to_thread.run_sync()`. This ensures the main asyncio event loop remains responsive.
-3. **Thread-Safe Session Manager**:
-   - Handles multi-turn conversational history with in-memory mutex protection (`threading.Lock`) and automatic lazy eviction of inactive sessions (default TTL: 30 minutes).
-4. **Request Logging Middleware**:
-   - Intercepts all incoming requests, logging HTTP method, path, status code, and latency formatted in milliseconds or seconds.
+   | Category | Winning Configuration | Val $R^2$ | 3-Seed Mean $R^2$ | Val MAE (EGP) | Val RMSE (EGP) |
+   |---|---|---:|---:|---:|---:|
+   | `buy` | `T1: (128, 64) Drop 0.15 + L2` | `0.8633` | `0.8551` | `4,544,390` | `10,480,719` |
+   | `rent` | `(128, 64) Drop 0.25 + Huber` | `0.6860` | `0.6842` | `19,395` | `49,749` |
+   | `commercial_buy` | `(128, 64) Drop 0.30 + Huber` | `0.7598` | `0.7555` | `13,823,311` | `49,345,854` |
+   | `commercial_rent` | `T4: (256, 128, 64) Drop 0.20 + Huber` | `0.8834` | `0.8822` | `145,789` | `414,951` |
 
-### API Reference
+4. **`04_Final_Evaluation.ipynb`** — *Held-Out Test Evaluation & Post-Hoc Data Quality Audit*
+   - **Original Test Evaluation** (all **8,867** Test samples unmodified):
 
-#### 1. `POST /api/chat`
-Send a message to the AI real estate assistant.
+   | Category | $N$ | Test $R^2$ | MAE (EGP) | MedAE (EGP) | RMSE (EGP) | WAPE |
+   |---|---:|---:|---:|---:|---:|---:|
+   | `buy` | 2,830 | `0.5999` | `4,841,386` | `2,132,113` | `18,426,522` | `29.50%` |
+   | `rent` | 2,851 | `0.7114` | `19,504` | `9,810` | `48,255` | `23.60%` |
+   | `commercial_buy` | 1,249 | `0.7214` | `12,018,766` | `3,154,576` | `45,809,546` | `36.40%` |
+   | `commercial_rent` | 1,937 | `0.8391` | `170,665` | `49,074` | `562,800` | `29.07%` |
+   | **Combined (All 4)** | **8,867** | **`0.7253`** | **`3,281,690`** | **`132,797`** | **`20,100,553`** | **`32.67%`** |
 
-- **Request Body**:
-  ```json
-  {
-    "message": "I want to rent a 2-bedroom apartment in Maadi",
-    "session_id": "optional-uuid-string"
-  }
-  ```
-- **Response Body**:
-  ```json
-  {
-    "reply": "I found 2 apartments for rent in Maadi with 2 bedrooms...",
-    "session_id": "c4557537-0872-461e-9b0e-86ea3b70ae4c",
-    "properties": [
-      {
-        "id": 7105183,
-        "title": "Furnished apartment for rent in Maadi",
-        "price": 28000.0,
-        "price_label": "EGP / month",
-        "property_type": "Apartment",
-        "category": "rent",
-        "location": "Maadi, Hay El Maadi, Cairo",
-        "bedrooms": 2.0,
-        "bathrooms": 1.0,
-        "size": 140.0,
-        "image_url": "https://...",
-        "share_url": "https://..."
-      }
-    ],
-    "suggestions": ["Cairo", "Degla", "Sarayat El Maadi"]
-  }
-  ```
+   - **Audited Test Evaluation** (post-hoc diagnostic on **8,829** valid listings — excluding only **38** objectively invalid ads such as buyer requests, `999,999,999` placeholders, foreign-currency/non-monthly rent, mislabeled categories, and quarterly installments, while preserving legitimate luxury properties):
 
-#### 2. `POST /api/predict`
-Calculate a market valuation estimate for a property.
+   | Category | $N$ | Audited $R^2$ | MAE (EGP) | MedAE (EGP) | RMSE (EGP) | WAPE |
+   |---|---:|---:|---:|---:|---:|---:|
+   | `buy` | 2,825 | `0.7066` | `4,612,513` | `2,129,200` | `13,906,605` | `28.52%` |
+   | `rent` | 2,836 | `0.7124` | `19,439` | `9,809` | `48,158` | `23.52%` |
+   | `commercial_buy` | 1,239 | `0.7228` | `11,937,937` | `3,148,740` | `45,801,758` | `36.22%` |
+   | `commercial_rent` | 1,929 | `0.8713` | `164,732` | `49,319` | `495,897` | `28.27%` |
+   | **Combined (All 4)** | **8,829** | **`0.7474`** | **`3,193,380`** | **`132,823`** | **`18,876,573`** | **`32.08%`** |
 
-- **Request Body**:
-  ```json
-  {
-    "category": "buy",
-    "property_type": "Apartment",
-    "size": 150.0,
-    "bedrooms": 3.0,
-    "bathrooms": 2.0,
-    "latitude": 30.022596,
-    "longitude": 31.470938
-  }
-  ```
-- **Response Body**:
-  ```json
-  {
-    "predicted_price": 9225000.0,
-    "range_low": 8475000.0,
-    "range_high": 9975000.0,
-    "currency": "EGP"
-  }
-  ```
-
-#### 3. `GET /api/health`
-Health check verifying internal subsystems.
-
-- **Response Body**:
-  ```json
-  {
-    "status": "ok",
-    "model_loaded": true,
-    "llm_client_ready": true,
-    "active_sessions": 1,
-    "llm_backend": "GeminiClient"
-  }
-  ```
+> **Note:** This Deep Learning track is a standalone academic experiment and is neither integrated into nor required by the production FastAPI application or deployment pipeline.
 
 ---
 
 ## Frontend Single-Page Application
 
-The frontend is an interactive, bilingual (Arabic RTL / English LTR) web application located under `Front/`:
-- **Zero Framework Bloat**: Built with vanilla HTML5, CSS3, and JavaScript for maximum performance and instant load times.
-- **Real-Time AI Integration**:
-  - Chat interface connects to `/api/chat` with dynamic typing indicators, card rendering, and prompt suggestions.
-  - Interactive price valuation form connects to `/api/predict` with loading states and smooth entry animations.
-  - Session state persists across refreshes using browser `sessionStorage`.
+Located under `Front/`, built with vanilla HTML5, CSS3, and JavaScript (Arabic RTL / English LTR):
+- **AI Chat Interface**: Connects to `/api/chat` with typing indicators, property cards, prompt suggestions, and `sessionStorage` persistence.
+- **Price Valuation Form**: Connects to `/api/predict` with instant EGP range estimation and validation.
+- **Smart Recommendations**: Connects to `/api/recommendations/*` for multi-criteria filtering and similar-property browsing.
 
 ---
 
 ## Installation & Setup
 
 ### Prerequisites
-- Python 3.11, 3.12, or 3.13
+- Python `3.11`, `3.12`, or `3.13`
 - Git
 
-### 1. Clone & Set Up Virtual Environment
+### 1. Clone & Create Virtual Environment
 
 ```bash
-# Clone the repository
 git clone <repo-url>
 cd ADV_ML_02
 
-# Create virtual environment
 python -m venv .venv
 
-# Activate virtual environment
 # Windows (PowerShell):
 .venv\Scripts\Activate.ps1
-# Windows (cmd):
+# Windows (CMD):
 .venv\Scripts\activate.bat
 # Linux / macOS:
 source .venv/bin/activate
@@ -335,7 +285,7 @@ cp .env.example .env     # Linux / macOS
 copy .env.example .env   # Windows
 ```
 
-Edit `.env` with your API credentials:
+Edit `.env` with your API keys:
 
 ```ini
 # Gemini API Key (recommended)
@@ -352,9 +302,7 @@ GROQ_API_KEY=your_groq_api_key_here
 
 ## Running the Application
 
-### Development Server
-
-Start the application with Uvicorn:
+### Start Development Server
 
 ```bash
 # Windows:
@@ -364,79 +312,10 @@ Start the application with Uvicorn:
 uvicorn app:app --reload --host 127.0.0.1 --port 8000
 ```
 
-### Accessing the Platform
-
-- **Web Application**: Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in any browser.
-- **Interactive Swagger Docs**: Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
-- **Health Check**: Open [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health).
-
----
-
-## Production Deployment Recommendations
-
-For production environments (Linux / Cloud VM / Container), the following architecture is recommended:
-
-### 1. Process Management with Gunicorn & Uvicorn Workers
-
-Run Uvicorn workers managed by Gunicorn for high concurrency and auto-restart on worker crash:
-
-```bash
-pip install gunicorn
-
-gunicorn app:app \
-  --workers 4 \
-  --worker-class uvicorn.workers.UvicornWorker \
-  --bind 0.0.0.0:8000 \
-  --access-logfile - \
-  --error-logfile -
-```
-
-> **Note on Session Scaling**: When running multiple worker processes, consider migrating the in-memory `SessionManager` in `core/sessions.py` to a shared Redis store so chat session state is accessible across all workers.
-
-### 2. Reverse Proxy with Nginx
-
-Place Nginx in front of the application for SSL termination (HTTPS), gzip compression, and rate limiting:
-
-```nginx
-server {
-    listen 80;
-    server_name realestate.example.com;
-
-    location / {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-### 3. Containerization (Docker)
-
-Recommended multi-stage `Dockerfile`:
-
-```dockerfile
-FROM python:3.11-slim
-
-WORKDIR /app
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential libgomp1 && \
-    rm -rf /var/lib/apt/lists/*
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-
-EXPOSE 8000
-
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
-```
+### Access Endpoints
+- **Web Application**: http://127.0.0.1:8000
+- **Interactive API Docs (Swagger)**: http://127.0.0.1:8000/docs
+- **Health Check**: http://127.0.0.1:8000/api/health
 
 ---
 
@@ -444,11 +323,11 @@ CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "
 
 | Issue | Cause | Resolution |
 |---|---|---|
-| `ModuleNotFoundError: No module named 'xgboost'` | The model requires XGBoost inside scikit-learn. | Ensure the active environment is the project `.venv` (`.venv\Scripts\python.exe`), not global Python. |
-| `400 INVALID_ARGUMENT: thought_signature` | Gemini 3.x+ requires thought signatures across multi-turn tool calling. | Handled automatically in `src/chatbot/chat_engine.py` by preserving `p.thought_signature`. |
-| `503 Service Unavailable: Model not loaded` | The `.joblib` model file is missing or corrupted. | Verify that `models/regression/final_price_prediction_model.joblib` exists on disk. |
-| Chat replies take 10–15 seconds | Complex multi-turn property queries execute multiple tool rounds. | This is expected when the model calls `resolve_location` followed by `search_properties`. Token usage is logged in stdout. |
-| Browser CORS errors | Accessing the API from a different origin or port. | CORS is enabled for all origins in `app.py`. Alternatively, access the frontend through `http://127.0.0.1:8000/`. |
+| `ModuleNotFoundError: No module named 'xgboost'` | Model requires XGBoost inside scikit-learn. | Run using the project `.venv` (`.venv\Scripts\python.exe`), not global Python. |
+| `400 INVALID_ARGUMENT: thought_signature` | Gemini 3.x+ requires thought signatures across multi-turn tool calls. | Handled automatically in `src/chatbot/chat_engine.py` via `p.thought_signature`. |
+| `503 Service Unavailable: Model not loaded` | Missing or corrupted `.joblib` model file. | Verify `models/regression/final_price_prediction_model.joblib` exists on disk. |
+| Chat replies take 10–15 seconds | Complex queries invoke multiple sequential tool rounds. | Expected behavior when chaining `resolve_location` and `search_properties`. |
+| Browser CORS errors | Calling the API from a different origin/port. | Open the SPA directly via http://127.0.0.1:8000. |
 
 ---
 
@@ -456,4 +335,4 @@ CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "
 
 - **Project**: Egyptian Real Estate AI Platform (Machine Learning Graduation Project).
 - **Dataset**: Real-world property listings sourced from [Kaggle](https://www.kaggle.com/datasets/mohammedhassan1112/egypt-property-finder).
-- **Technologies**: Scikit-learn, XGBoost, Google Gemini, FastAPI, Uvicorn.
+- **Technologies**: Scikit-learn, XGBoost, TensorFlow/Keras, Google Gemini, FastAPI, Uvicorn.

@@ -1,0 +1,5 @@
+Category,Exp,Target,Arch,TrainR2,ValR2,ValMAE,ValRMSE
+buy,"128,64 + Scaled",scaled,"128,64",0.6819,0.6509,5503998.0,12738158.0
+rent,"128,64 + Scaled",scaled,"128,64",0.7401,0.5856,25740.0,53570.0
+commercial_buy,"128,64 + Scaled",scaled,"128,64",0.8776,0.6983,14044181.0,46577051.0
+commercial_rent,"256,128,64 + scaled",scaled,"256,128,64",0.7264,0.6793,156340.0,423349.0

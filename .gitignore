@@ -50,6 +50,7 @@ models/**/*.pickle
 models/**/*.npy
 models/**/*.npz
 models/**/*.h5
+models/**/*.keras
 models/**/*.pt
 models/**/*.pth
 models/**/*.onnx
@@ -81,8 +82,16 @@ data/processed/*.csv
 !data/processed/recommendations/
 !data/processed/recommendations/*
 
-# Deep Learning coursework experiment artifacts (prepared arrays, models, histories, plots)
+# Deep Learning coursework experiment artifacts
+# (keep summary .csv/.json metric tables in notebooks/05_Deep_Learning/artifacts/;
+#  ignore heavy binary splits, Keras models, serialized scalers/preprocessors, and _prev backups)
 data/data_deep_learning/
+notebooks/05_Deep_Learning/artifacts/**/*.npz
+notebooks/05_Deep_Learning/artifacts/**/*.npy
+notebooks/05_Deep_Learning/artifacts/**/*.keras
+notebooks/05_Deep_Learning/artifacts/**/*.joblib
+notebooks/05_Deep_Learning/artifacts/**/*_prev.csv
+notebooks/05_Deep_Learning/artifacts/per_category_prev/
 
 # ─────────────────────────────────────────────
 # Logs and output files
@@ -186,6 +195,11 @@ docs/_build/
 site/
 
 # ─────────────────────────────────────────────
+# Local archive (keep locally only, do not push to GitHub)
+# ─────────────────────────────────────────────
+archive/
+
+# ─────────────────────────────────────────────
 # Temporary and misc
 # ─────────────────────────────────────────────
 *.tmp
@@ -201,11 +215,13 @@ tmp/
 # ──  WHAT IS TRACKED (kept in Git)  ──────────
 #
 #   notebooks/**/*.ipynb       all Jupyter notebooks
+#   notebooks/05_Deep_Learning/artifacts/**/*.csv,.json  DL evaluation metrics & configs
 #   src/**/*.py                source modules
 #   reports/**/*.md            markdown reports
 #   requirements.txt           dependency list
 #   README.md                  project documentation
 #   .gitignore                 this file
+#   archive/                   local-only archive (excluded from GitHub)
 #   models/**/                 directory structure only
 #                              (artifacts themselves are excluded above)
 # ─────────────────────────────────────────────

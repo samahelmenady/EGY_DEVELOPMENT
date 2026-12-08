@@ -1,0 +1,5 @@
+Category,Model,Prior_R2,Spec_ValR2,Spec_MAE,Spec_RMSE,Unif_ValR2,Unif_MAE,Unif_RMSE
+buy,"T1: (128,64) Drop0.15+L2 (Kept)",0.7005,0.8633,4544390.0,10480719.0,0.2337,9659582.0,24818609.0
+rent,Previous Saved Best (Kept),0.6259,0.686,19395.0,49749.0,0.3004,42541.0,74261.0
+commercial_buy,Previous Saved Best (Kept),0.7454,0.7598,13823311.0,49345854.0,0.2108,24628624.0,89442685.0
+commercial_rent,"T4: (256,128,64) Drop0.2+Huber (Kept)",0.712,0.8834,145789.0,414951.0,-4.1113,363617.0,2747772.0

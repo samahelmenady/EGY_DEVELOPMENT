@@ -14,13 +14,15 @@ __pycache__
 .pytest_cache
 .coverage
 
-# Jupyter notebooks (not needed inside production Docker image)
+# Jupyter notebooks & archive (not needed inside production Docker image)
 notebooks/
+archive/
 .ipynb_checkpoints/
 */.ipynb_checkpoints/
 
-# Raw data and large intermediate CSVs (not needed by live FastAPI app)
+# Raw data, DL experiment data, and large intermediate CSVs (not needed by live FastAPI app)
 data/raw/
+data/data_deep_learning/
 data/processed/*.csv
 
 # Reports and temporary files

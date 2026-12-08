@@ -1,0 +1,36 @@
+{
+  "buy": {
+    "feature_set": "4_Core+Loc+Tit",
+    "groups": [
+      "core",
+      "loc",
+      "title"
+    ]
+  },
+  "rent": {
+    "feature_set": "5_All",
+    "groups": [
+      "core",
+      "loc",
+      "amenities",
+      "title"
+    ]
+  },
+  "commercial_buy": {
+    "feature_set": "3_Core+Loc+Am",
+    "groups": [
+      "core",
+      "loc",
+      "amenities"
+    ]
+  },
+  "commercial_rent": {
+    "feature_set": "5_All",
+    "groups": [
+      "core",
+      "loc",
+      "amenities",
+      "title"
+    ]
+  }
+}
