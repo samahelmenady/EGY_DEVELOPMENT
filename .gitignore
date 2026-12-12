@@ -236,3 +236,5 @@ tmp/
 # Keep report markdown files even if their parent dirs are partially ignored
 !reports/figures/*.md
 !reports/results/*.md
+
+data/processed/chat_bot/rag_index/
