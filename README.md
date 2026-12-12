@@ -335,8 +335,11 @@ uvicorn app:app --reload --host 127.0.0.1 --port 8000
 
 ---
 
-## Authors & Acknowledgments
+## Author
 
-- **Project**: Egyptian Real Estate AI Platform (Machine Learning Graduation Project).
-- **Dataset**: Real-world property listings sourced from [Kaggle](https://www.kaggle.com/datasets/mohammedhassan1112/egypt-property-finder).
-- **Technologies**: Scikit-learn, XGBoost, TensorFlow/Keras, Google Gemini, FastAPI, Uvicorn.
+**Samah Elmenady** | Generative AI Engineer
+
+[GitHub](https://github.com/samahelmenady) |
+[LinkedIn](https://linkedin.com/in/samah-elmenady) |
+[Portfolio](https://samahelmenady.vercel.app) |
+[Email](mailto:samahelmenady@gmail.com)
