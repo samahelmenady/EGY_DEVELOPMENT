@@ -141,7 +141,11 @@ ADV_ML_02/
 │   ├── 01_Preprocessing/
 │   ├── 02_Price_Regression/
 │   ├── 03_Recommendation/
-│   ├── 04_Chat_bot/
+│   ├── 04_Chat_bot/                    # Chatbot & RAG track (4 notebooks)
+│   │   ├── 01_Chatbot_Data_Preparation.ipynb
+│   │   ├── 02_Chatbot_Tools.ipynb
+│   │   ├── 03_RAG_System.ipynb         # Multilingual FAISS + FastEmbed RAG index
+│   │   └── 04_LLMClient_Groq.ipynb     # Groq client + Hybrid RAG integration
 │   └── 05_Deep_Learning/               # Category-specialized ANN track (4 notebooks)
 │       ├── 01_Data_Preparation.ipynb
 │       ├── 02_ANN_Baseline.ipynb
@@ -177,6 +181,7 @@ ADV_ML_02/
 ### AI Conversational Assistant
 - **Dual Backend**: Supports Google Gemini (`gemini-3.5-flash-lite`, `gemini-2.0-flash`) and OpenAI-compatible gateways (Groq / OpenRouter).
 - **Tool Calling**: Integrates 6 custom real estate tools with automatic `thought_signature` retention for reasoning models.
+- **Hybrid RAG (Notebooks)**: Multilingual vector search (`FAISS` + `FastEmbed` `potion-multilingual-128M` over 62,977 listings) in `notebooks/04_Chat_bot/03_RAG_System.ipynb`, integrated with Groq in `04_LLMClient_Groq.ipynb`.
 
 ### Deep Learning Price Regression (Experimental Extension)
 A standalone Deep Learning track under `notebooks/05_Deep_Learning/` investigating **category-specialized Artificial Neural Networks (ANN)** across Egypt's 4 real estate segments (`buy`, `rent`, `commercial_buy`, `commercial_rent`):
